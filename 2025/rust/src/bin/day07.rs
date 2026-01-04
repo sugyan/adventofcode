@@ -61,7 +61,6 @@ impl Day for Solution {
     fn part1(input: &Self::Input) -> Self::Answer1 {
         Self::count_splittings_and_beams(&input.grid, input.start).0
     }
-
     fn part2(input: &Self::Input) -> Self::Answer2 {
         Self::count_splittings_and_beams(&input.grid, input.start)
             .1
