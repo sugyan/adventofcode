@@ -38,7 +38,7 @@ impl FromStr for Input {
 struct Solution;
 
 impl Solution {
-    fn closest_pairs(input: &Input) -> Vec<(usize, usize)> {
+    fn closest_pairs(input: &Input) -> impl Iterator<Item = (usize, usize)> {
         input
             .0
             .iter()
@@ -55,24 +55,6 @@ impl Solution {
             })
             .sorted()
             .map(|(_, pair)| pair)
-            .collect()
-    }
-    fn circuit_size(graph: &[Vec<usize>], start: usize, seen: &mut [bool]) -> usize {
-        let mut size = 0;
-        let mut stack = vec![start];
-        while let Some(j) = stack.pop() {
-            if seen[j] {
-                continue;
-            }
-            seen[j] = true;
-            size += 1;
-            for &k in &graph[j] {
-                if !seen[k] {
-                    stack.push(k);
-                }
-            }
-        }
-        size
     }
 }
 
@@ -83,29 +65,40 @@ impl Day for Solution {
     type Answer2 = u64;
 
     fn part1(input: &Self::Input) -> Self::Answer1 {
-        let pairs = Self::closest_pairs(input);
-        let mut graph = vec![Vec::new(); input.0.len()];
-        for &(i, j) in pairs.iter().take(CONNECTIONS) {
-            graph[i].push(j);
-            graph[j].push(i);
-        }
-        let mut seen = vec![false; input.0.len()];
-        let mut sizes = Vec::new();
-        for i in 0..input.0.len() {
-            if !seen[i] {
-                sizes.push(Self::circuit_size(&graph, i, &mut seen));
+        let mut parents = (0..input.0.len()).collect_vec();
+        for (i, j) in Self::closest_pairs(input).take(CONNECTIONS) {
+            if parents[i] != parents[j] {
+                let (src, dst) = (parents[i], parents[j]);
+                for p in &mut parents {
+                    if *p == dst {
+                        *p = src;
+                    }
+                }
             }
         }
-        sizes.iter().sorted().rev().take(3).product()
+        parents
+            .iter()
+            .counts()
+            .values()
+            .sorted()
+            .rev()
+            .take(3)
+            .product()
     }
-
     fn part2(input: &Self::Input) -> Self::Answer2 {
-        let pairs = Self::closest_pairs(input);
-        let mut graph = vec![Vec::new(); input.0.len()];
-        for &(i, j) in &pairs {
-            graph[i].push(j);
-            graph[j].push(i);
-            if Solution::circuit_size(&graph, 0, &mut vec![false; input.0.len()]) == input.0.len() {
+        let mut parents = (0..input.0.len()).collect_vec();
+        let mut circuit_count = input.0.len();
+        for (i, j) in Self::closest_pairs(input) {
+            if parents[i] != parents[j] {
+                let (src, dst) = (parents[i], parents[j]);
+                for p in &mut parents {
+                    if *p == dst {
+                        *p = src;
+                    }
+                }
+                circuit_count -= 1;
+            }
+            if circuit_count == 1 {
                 return input.0[i].0 * input.0[j].0;
             }
         }
