@@ -1,5 +1,5 @@
 open Aoc2025
-open Core
+open Base
 
 module Solution : Aoc.Day = struct
   type input = int * bool array list
