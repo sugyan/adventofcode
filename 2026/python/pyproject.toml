@@ -1,0 +1,22 @@
+[project]
+name = "aoc2026"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "mypy>=2.4.1",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff.lint]
+extend-select = ["I", "UP", "B"]
+
+[tool.mypy]
+strict = true
+
+[tool.pytest]
+testpaths = ["tests"]
+pythonpath = ["."]
