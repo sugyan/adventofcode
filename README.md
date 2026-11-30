@@ -3,6 +3,17 @@
 My solutions for [Advent of Code](https://adventofcode.com/)
 
 
+### 2026
+
+[![Rust 2026](https://github.com/sugyan/adventofcode/actions/workflows/rust_2026.yml/badge.svg?branch=main)](https://github.com/sugyan/adventofcode/actions/workflows/rust_2026.yml)
+[![Python 2026](https://github.com/sugyan/adventofcode/actions/workflows/python_2026.yml/badge.svg?branch=main)](https://github.com/sugyan/adventofcode/actions/workflows/python_2026.yml)
+[![OCaml 2026](https://github.com/sugyan/adventofcode/actions/workflows/ocaml_2026.yml/badge.svg?branch=main)](https://github.com/sugyan/adventofcode/actions/workflows/ocaml_2026.yml)
+
+- :construction: Rust
+- :construction: Python
+- :construction: OCaml
+
+
 ### 2024
 
 [![Rust 2024](https://github.com/sugyan/adventofcode/actions/workflows/rust_2024.yml/badge.svg?branch=main)](https://github.com/sugyan/adventofcode/actions/workflows/rust_2024.yml)

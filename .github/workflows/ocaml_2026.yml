@@ -1,0 +1,30 @@
+name: OCaml 2026
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "2026/ocaml/**"
+      - ".github/workflows/ocaml_2026.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "2026/ocaml/**"
+      - ".github/workflows/ocaml_2026.yml"
+
+defaults:
+  run:
+    working-directory: ./2026/ocaml
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up OCaml
+        uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: 5
+      - run: opam install . --deps-only --with-test
+      - run: opam exec -- dune build
+      - run: opam exec -- dune runtest

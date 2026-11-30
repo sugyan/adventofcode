@@ -1,0 +1,41 @@
+name: Rust 2026
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "2026/rust/**"
+      - ".github/workflows/rust_2026.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "2026/rust/**"
+      - ".github/workflows/rust_2026.yml"
+
+defaults:
+  run:
+    working-directory: ./2026/rust
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: cargo build --verbose
+      - name: Run tests
+        run: cargo test --verbose
+
+  lint:
+    env:
+      RUSTFLAGS: "-Dwarnings"
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check formatting
+        run: cargo fmt --check
+      - name: Run Clippy
+        run: cargo clippy --all-targets
