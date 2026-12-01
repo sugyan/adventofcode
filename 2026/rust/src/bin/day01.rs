@@ -19,7 +19,28 @@ impl FromStr for Input {
     }
 }
 
+enum Target {
+    Most,
+    Least,
+}
+
 struct Solution;
+
+impl Solution {
+    fn product_of_top_three(input: &Input, target: Target) -> u32 {
+        let iter = input
+            .0
+            .iter()
+            .counts()
+            .into_iter()
+            .sorted_by_key(|(_, v)| *v)
+            .map(|(k, _)| *k);
+        match target {
+            Target::Most => iter.rev().take(3).product(),
+            Target::Least => iter.take(3).product(),
+        }
+    }
+}
 
 impl Day for Solution {
     type Input = Input;
@@ -27,20 +48,11 @@ impl Day for Solution {
     type Answer2 = u32;
 
     fn part1(input: &Self::Input) -> Self::Answer1 {
-        input
-            .0
-            .iter()
-            .counts()
-            .iter()
-            .sorted_by_key(|(_, v)| *v)
-            .rev()
-            .take(3)
-            .map(|(k, _)| *k)
-            .product()
+        Self::product_of_top_three(input, Target::Most)
     }
 
     fn part2(input: &Self::Input) -> Self::Answer2 {
-        todo!()
+        Self::product_of_top_three(input, Target::Least)
     }
 }
 
@@ -83,6 +95,12 @@ mod tests {
     #[test]
     fn part1() -> Result<(), Error> {
         assert_eq!(Solution::part1(&example_input()?), 186276);
+        Ok(())
+    }
+
+    #[test]
+    fn part2() -> Result<(), Error> {
+        assert_eq!(Solution::part2(&example_input()?), 193050);
         Ok(())
     }
 }
