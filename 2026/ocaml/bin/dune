@@ -1,5 +1,5 @@
 ; dune rejects an empty public_names, so uncomment this stanza when adding day01
 ; and list each day's executable there (day01 day02 ...).
-; (executables
-;  (public_names day01)
-;  (libraries aoc2026 core stdio str))
+(executables
+ (public_names day01)
+ (libraries aoc2026 core stdio str))
