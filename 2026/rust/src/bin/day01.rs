@@ -11,6 +11,17 @@ enum Error {
 
 struct Input(Vec<u32>);
 
+impl Input {
+    fn ids_by_frequency(&self) -> impl DoubleEndedIterator<Item = u32> {
+        self.0
+            .iter()
+            .counts()
+            .into_iter()
+            .sorted_by_key(|&(_, v)| v)
+            .map(|(&k, _)| k)
+    }
+}
+
 impl FromStr for Input {
     type Err = Error;
 
@@ -21,29 +32,17 @@ impl FromStr for Input {
 
 struct Solution;
 
-impl Solution {
-    fn ids_by_frequency(input: &Input) -> impl DoubleEndedIterator<Item = u32> {
-        input
-            .0
-            .iter()
-            .counts()
-            .into_iter()
-            .sorted_by_key(|(_, v)| *v)
-            .map(|(k, _)| *k)
-    }
-}
-
 impl Day for Solution {
     type Input = Input;
     type Answer1 = u32;
     type Answer2 = u32;
 
     fn part1(input: &Self::Input) -> Self::Answer1 {
-        Self::ids_by_frequency(input).rev().take(3).product()
+        input.ids_by_frequency().rev().take(3).product()
     }
 
     fn part2(input: &Self::Input) -> Self::Answer2 {
-        Self::ids_by_frequency(input).take(3).product()
+        input.ids_by_frequency().take(3).product()
     }
 }
 
