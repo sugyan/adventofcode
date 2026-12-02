@@ -1,4 +1,4 @@
-from aoc2026.day01 import Day01
+from aoc2026.day01 import Solution
 
 INPUT = """\
 57
@@ -26,8 +26,8 @@ INPUT = """\
 
 
 def test_part1() -> None:
-    assert Day01.parse(INPUT).part1() == 186276
+    assert Solution.parse(INPUT).part1() == 186276
 
 
 def test_part2() -> None:
-    assert Day01.parse(INPUT).part2() == 193050
+    assert Solution.parse(INPUT).part2() == 193050
