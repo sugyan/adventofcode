@@ -13,8 +13,8 @@ module Solution : Aoc.Day = struct
     |> List.map ~f:List.hd_exn |> Fn.flip List.take 3
     |> List.fold ~init:1 ~f:( * ) |> Answer.of_int
 
-  let part1 input = product_of_top_three input ~compare:Poly.descending
-  let part2 input = product_of_top_three input ~compare:Poly.ascending
+  let part1 input = product_of_top_three input ~compare:descending
+  let part2 input = product_of_top_three input ~compare:ascending
 end
 
 let () = Aoc.main (module Solution)
