@@ -19,26 +19,17 @@ impl FromStr for Input {
     }
 }
 
-enum Target {
-    Most,
-    Least,
-}
-
 struct Solution;
 
 impl Solution {
-    fn product_of_top_three(input: &Input, target: Target) -> u32 {
-        let iter = input
+    fn ids_by_frequency(input: &Input) -> impl DoubleEndedIterator<Item = u32> {
+        input
             .0
             .iter()
             .counts()
             .into_iter()
             .sorted_by_key(|(_, v)| *v)
-            .map(|(k, _)| *k);
-        match target {
-            Target::Most => iter.rev().take(3).product(),
-            Target::Least => iter.take(3).product(),
-        }
+            .map(|(k, _)| *k)
     }
 }
 
@@ -48,11 +39,11 @@ impl Day for Solution {
     type Answer2 = u32;
 
     fn part1(input: &Self::Input) -> Self::Answer1 {
-        Self::product_of_top_three(input, Target::Most)
+        Self::ids_by_frequency(input).rev().take(3).product()
     }
 
     fn part2(input: &Self::Input) -> Self::Answer2 {
-        Self::product_of_top_three(input, Target::Least)
+        Self::ids_by_frequency(input).take(3).product()
     }
 }
 

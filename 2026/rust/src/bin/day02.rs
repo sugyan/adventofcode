@@ -1,38 +1,68 @@
 use aoc2026::{Day, run};
 use itertools::Itertools;
-use std::{iter, str::FromStr};
+use std::{cmp::Ordering, iter, str::FromStr};
 use thiserror::Error;
 
 #[derive(Error, Debug)]
-enum Error {}
+enum Error {
+    #[error("invalid color")]
+    InvalidColor,
+}
 
-struct Input(Vec<char>);
+#[derive(Clone, Copy)]
+enum Color {
+    R,
+    O,
+    Y,
+    G,
+    B,
+    V,
+}
+
+impl Color {
+    fn index(&self) -> u32 {
+        match self {
+            Self::R => 0,
+            Self::O => 1,
+            Self::Y => 2,
+            Self::G => 3,
+            Self::B => 4,
+            Self::V => 5,
+        }
+    }
+    fn distance((src, dst): (Self, Self)) -> u32 {
+        let (src, dst) = (src.index(), dst.index());
+        (if src >= dst { 6 } else { 0 }) + dst - src
+    }
+    fn furthest_compare(a: &Self, b: &Self) -> Ordering {
+        ((6 - a.index()) % 6).cmp(&((6 - b.index()) % 6))
+    }
+}
+
+struct Input(Vec<Color>);
 
 impl FromStr for Input {
     type Err = Error;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
-        Ok(Self(s.trim().chars().collect()))
+        Ok(Self(
+            s.trim()
+                .chars()
+                .map(|c| match c {
+                    'r' => Ok(Color::R),
+                    'o' => Ok(Color::O),
+                    'y' => Ok(Color::Y),
+                    'g' => Ok(Color::G),
+                    'b' => Ok(Color::B),
+                    'v' => Ok(Color::V),
+                    _ => Err(Error::InvalidColor),
+                })
+                .try_collect()?,
+        ))
     }
 }
 
 struct Solution;
-
-impl Solution {
-    fn distance(src: char, dst: char) -> u32 {
-        let pos = |c| match c {
-            'r' => 0,
-            'o' => 1,
-            'y' => 2,
-            'g' => 3,
-            'b' => 4,
-            'v' => 5,
-            _ => unreachable!(),
-        };
-        let (src, dst) = (pos(src), pos(dst));
-        dst + if src >= dst { 6 } else { 0 } - src
-    }
-}
 
 impl Day for Solution {
     type Input = Input;
@@ -40,15 +70,19 @@ impl Day for Solution {
     type Answer2 = u32;
 
     fn part1(input: &Self::Input) -> Self::Answer1 {
-        iter::once(&'r')
-            .chain(input.0.iter())
+        iter::once(Color::R)
+            .chain(input.0.iter().copied())
             .tuple_windows()
-            .map(|(&a, &b)| Self::distance(a, b))
+            .map(Color::distance)
             .sum()
     }
 
-    fn part2(_input: &Self::Input) -> Self::Answer2 {
-        todo!()
+    fn part2(input: &Self::Input) -> Self::Answer2 {
+        iter::once(Color::R)
+            .chain(input.0.iter().copied().sorted_by(Color::furthest_compare))
+            .tuple_windows()
+            .map(Color::distance)
+            .sum()
     }
 }
 
@@ -66,6 +100,15 @@ mod tests {
         assert_eq!(Solution::part1(&"roygbv".parse()?), 11);
         assert_eq!(Solution::part1(&"vbgyor".parse()?), 30);
         assert_eq!(Solution::part1(&"vvvvvv".parse()?), 35);
+        Ok(())
+    }
+
+    #[test]
+    fn part2() -> Result<(), Error> {
+        assert_eq!(Solution::part2(&"rybryb".parse()?), 32);
+        assert_eq!(Solution::part2(&"vrvbvg".parse()?), 33);
+        assert_eq!(Solution::part2(&"groovyyoyo".parse()?), 55);
+        assert_eq!(Solution::part2(&"roygbvroygbvroygbv".parse()?), 103);
         Ok(())
     }
 }
