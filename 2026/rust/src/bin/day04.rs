@@ -25,30 +25,22 @@ struct Barcode(Vec<Color>);
 
 impl Barcode {
     fn shortest_instruction_length(&self) -> usize {
-        let v = self
-            .0
-            .iter()
-            .enumerate()
-            .filter_map(|(i, &c)| {
-                if matches!(c, Color::Question) {
-                    None
-                } else {
-                    Some((i, c))
+        (1..self.0.len())
+            .find(|&i| {
+                let mut v = vec![None; i];
+                for (j, c) in self.0.iter().enumerate().filter_map(|(j, c)| match c {
+                    Color::Question => None,
+                    _ => Some((j % i, c)),
+                }) {
+                    match v[j] {
+                        None => v[j] = Some(c),
+                        Some(existing) if existing != c => return false,
+                        _ => {}
+                    }
                 }
+                true
             })
-            .collect_vec();
-        'outer: for i in 1..self.0.len() {
-            let mut bucket = vec![None; i];
-            for &(j, c) in &v {
-                if bucket[j % i].is_none() {
-                    bucket[j % i] = Some(c);
-                } else if bucket[j % i] != Some(c) {
-                    continue 'outer;
-                }
-            }
-            return i;
-        }
-        self.0.len()
+            .unwrap_or(self.0.len())
     }
 }
 
